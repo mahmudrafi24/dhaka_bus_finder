@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "1073344854759",
+    "project_id": "dhaka-bus-finder",
+    "storage_bucket": "dhaka-bus-finder.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1073344854759:android:937e8a31de8ef058b9c042",
+        "android_client_info": {
+          "package_name": "com.example.local_bus_finder"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "1073344854759-eir7do0uibfhbdk8eh34d7bk13c5v26d.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDexVt0WneasTBX07fDIQTz2IzJgORz-WE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "1073344854759-eir7do0uibfhbdk8eh34d7bk13c5v26d.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
