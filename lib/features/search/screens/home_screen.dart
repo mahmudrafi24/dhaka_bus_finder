@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:local_bus_finder/core/theme/app_colors.dart';
 import 'package:local_bus_finder/core/theme/app_text_styles.dart';
+import 'package:local_bus_finder/core/utils/app_logger.dart';
 import 'package:local_bus_finder/features/auth/providers/auth_provider.dart';
 import 'package:local_bus_finder/features/search/providers/search_provider.dart';
 import 'package:local_bus_finder/features/search/widgets/stop_autocomplete.dart';
@@ -23,12 +24,17 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   bool _isSearching = false;
 
   void _openStopPicker({required bool isFrom}) {
+    AppLogger.button('Stop picker opened', screen: 'HomeScreen', data: {'isFrom': isFrom});
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (context) => StopAutocomplete(
         onSelected: (stop) {
+          AppLogger.button('Stop selected', screen: 'HomeScreen', data: {
+            'field': isFrom ? 'from' : 'to',
+            'stop': stop,
+          });
           setState(() {
             if (isFrom) {
               _fromStop = stop;
@@ -43,6 +49,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 
   void _swapStops() {
+    AppLogger.button('Swap stops pressed', screen: 'HomeScreen', data: {
+      'before': {'from': _fromStop, 'to': _toStop},
+    });
     setState(() {
       _swapped = !_swapped;
       final temp = _fromStop;
@@ -52,7 +61,16 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 
   Future<void> _performSearch() async {
+    AppLogger.button('Find Routes pressed', screen: 'HomeScreen', data: {
+      'from': _fromStop,
+      'to': _toStop,
+    });
+
     if (_fromStop == null || _toStop == null) {
+      AppLogger.warning('Search blocked: missing stops', data: {
+        'from': _fromStop,
+        'to': _toStop,
+      });
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Please select both From and To stops'),
@@ -63,6 +81,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     }
 
     if (_fromStop == _toStop) {
+      AppLogger.warning('Search blocked: same from/to stop', data: {'stop': _fromStop});
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('From and To stops cannot be the same'),
@@ -79,6 +98,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     setState(() => _isSearching = false);
 
     if (mounted) {
+      AppLogger.nav('Navigating to /search-results');
       context.push('/search-results');
     }
   }
@@ -294,6 +314,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             padding: const EdgeInsets.only(bottom: 8),
             child: GestureDetector(
               onTap: () {
+                AppLogger.button('Recent search tapped', screen: 'HomeScreen', data: {
+                  'from': search.from,
+                  'to': search.to,
+                });
                 setState(() {
                   _fromStop = search.from;
                   _toStop = search.to;

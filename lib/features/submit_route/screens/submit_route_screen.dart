@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:local_bus_finder/core/theme/app_colors.dart';
 import 'package:local_bus_finder/core/theme/app_text_styles.dart';
+import 'package:local_bus_finder/core/utils/app_logger.dart';
 import 'package:local_bus_finder/features/submit_route/providers/submit_provider.dart';
 import 'package:local_bus_finder/features/submit_route/widgets/stops_input_list.dart';
 
@@ -30,15 +31,19 @@ class _SubmitRouteScreenState extends ConsumerState<SubmitRouteScreen> {
   }
 
   void _onStepContinue() {
+    AppLogger.button('Step Continue pressed', screen: 'SubmitRouteScreen', data: {'step': _currentStep});
     if (_currentStep == 0) {
-      if (!_busNameFormKey.currentState!.validate()) return;
+      if (!_busNameFormKey.currentState!.validate()) {
+        AppLogger.warning('Bus name validation failed');
+        return;
+      }
     }
 
     if (_currentStep == 1) {
-      // Validate stops: at least 2 non-empty stops
       final validStops =
           _stops.where((s) => s.trim().isNotEmpty).toList();
       if (validStops.length < 2) {
+        AppLogger.warning('Stops validation failed', data: {'validStopsCount': validStops.length});
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text('Please enter at least 2 stops'),
@@ -51,27 +56,31 @@ class _SubmitRouteScreenState extends ConsumerState<SubmitRouteScreen> {
 
     if (_currentStep < 2) {
       setState(() => _currentStep += 1);
+      AppLogger.info('Moved to step $_currentStep');
     }
   }
 
   void _onStepCancel() {
     if (_currentStep > 0) {
+      AppLogger.button('Step Back pressed', screen: 'SubmitRouteScreen', data: {'from': _currentStep, 'to': _currentStep - 1});
       setState(() => _currentStep -= 1);
     }
   }
 
   void _onStepTapped(int step) {
-    // Only allow navigating to previously visited steps or current
     if (step <= _currentStep) {
+      AppLogger.button('Step tapped', screen: 'SubmitRouteScreen', data: {'from': _currentStep, 'to': step});
       setState(() => _currentStep = step);
     }
   }
 
   Future<void> _submitRoute() async {
+    AppLogger.button('Submit Route pressed', screen: 'SubmitRouteScreen');
     final validStops =
         _stops.where((s) => s.trim().isNotEmpty).map((s) => s.trim()).toList();
 
     if (validStops.length < 2) {
+      AppLogger.warning('Submit blocked: less than 2 valid stops');
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Please enter at least 2 valid stops'),
@@ -80,6 +89,11 @@ class _SubmitRouteScreenState extends ConsumerState<SubmitRouteScreen> {
       );
       return;
     }
+
+    AppLogger.firebase('Submitting route', data: {
+      'busName': _busNameController.text.trim(),
+      'stops': validStops,
+    });
 
     final success =
         await ref.read(submitRouteProvider.notifier).submitRoute(
@@ -90,6 +104,7 @@ class _SubmitRouteScreenState extends ConsumerState<SubmitRouteScreen> {
     if (!mounted) return;
 
     if (success) {
+      AppLogger.info('Route submitted successfully, showing dialog');
       showDialog(
         context: context,
         barrierDismissible: false,
@@ -157,6 +172,7 @@ class _SubmitRouteScreenState extends ConsumerState<SubmitRouteScreen> {
         ),
       );
     } else {
+      AppLogger.error('Route submission failed on screen');
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Failed to submit route. Please try again.'),

@@ -14,6 +14,14 @@
       },
       "oauth_client": [
         {
+          "client_id": "1073344854759-0q230sri0thl9ssj45krpqk86auc9f7f.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.local_bus_finder",
+            "certificate_hash": "ca638c472b0768a8b3989d078660b3332f7dfc11"
+          }
+        },
+        {
           "client_id": "1073344854759-eir7do0uibfhbdk8eh34d7bk13c5v26d.apps.googleusercontent.com",
           "client_type": 3
         }
@@ -29,6 +37,13 @@
             {
               "client_id": "1073344854759-eir7do0uibfhbdk8eh34d7bk13c5v26d.apps.googleusercontent.com",
               "client_type": 3
+            },
+            {
+              "client_id": "1073344854759-k0uv18bdlc42962tu0b3ovgunpqdk419.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.localBusFinder"
+              }
             }
           ]
         }

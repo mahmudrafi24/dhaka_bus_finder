@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:shimmer/shimmer.dart';
 import 'package:local_bus_finder/core/theme/app_colors.dart';
 import 'package:local_bus_finder/core/theme/app_text_styles.dart';
+import 'package:local_bus_finder/core/utils/app_logger.dart';
 import 'package:local_bus_finder/core/utils/route_matcher.dart';
 import 'package:local_bus_finder/features/route_detail/widgets/direction_toggle.dart';
 import 'package:local_bus_finder/features/route_detail/widgets/stop_timeline.dart';
@@ -31,21 +32,33 @@ class _RouteDetailScreenState extends ConsumerState<RouteDetailScreen> {
   @override
   void initState() {
     super.initState();
+    AppLogger.nav('RouteDetailScreen opened', data: {'routeId': widget.routeId});
     _fetchRoute();
   }
 
   Future<void> _fetchRoute() async {
+    AppLogger.firebase('Fetching route detail', data: {'routeId': widget.routeId});
     try {
       final route = await ref
           .read(routeRepositoryProvider)
           .getRouteById(widget.routeId);
       if (mounted) {
+        if (route != null) {
+          AppLogger.firebase('Route detail loaded', data: {
+            'routeId': widget.routeId,
+            'busName': route.busName,
+            'stopsCount': route.stops.length,
+          });
+        } else {
+          AppLogger.warning('Route not found', data: {'routeId': widget.routeId});
+        }
         setState(() {
           _route = route;
           _isLoading = false;
         });
       }
-    } catch (e) {
+    } catch (e, st) {
+      AppLogger.error('Route detail fetch FAILED', error: e, stackTrace: st, data: {'routeId': widget.routeId});
       if (mounted) {
         setState(() {
           _error = e.toString();
@@ -222,6 +235,10 @@ class _RouteDetailScreenState extends ConsumerState<RouteDetailScreen> {
           DirectionToggle(
             currentDirection: _currentDirection,
             onChanged: (direction) {
+              AppLogger.button('Direction toggled', screen: 'RouteDetailScreen', data: {
+                'direction': direction.name,
+                'busName': _route?.busName,
+              });
               setState(() {
                 _currentDirection = direction;
               });
@@ -296,6 +313,7 @@ class _RouteDetailScreenState extends ConsumerState<RouteDetailScreen> {
             const SizedBox(height: 24),
             ElevatedButton(
               onPressed: () {
+                AppLogger.button('Retry pressed', screen: 'RouteDetailScreen', data: {'routeId': widget.routeId});
                 setState(() {
                   _isLoading = true;
                   _error = null;

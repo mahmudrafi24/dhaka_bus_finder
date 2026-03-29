@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:local_bus_finder/core/theme/app_colors.dart';
 import 'package:local_bus_finder/core/theme/app_text_styles.dart';
+import 'package:local_bus_finder/core/utils/app_logger.dart';
 import 'package:local_bus_finder/features/auth/providers/auth_provider.dart';
 import 'package:local_bus_finder/features/profile/providers/profile_provider.dart';
 import 'package:local_bus_finder/features/profile/widgets/history_tile.dart';
@@ -16,6 +17,7 @@ class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
 
   Future<void> _pickAndUploadImage(BuildContext context, WidgetRef ref) async {
+    AppLogger.button('Camera/avatar icon pressed', screen: 'ProfileScreen');
     final picker = ImagePicker();
     final picked = await picker.pickImage(
       source: ImageSource.gallery,
@@ -23,12 +25,20 @@ class ProfileScreen extends ConsumerWidget {
       maxHeight: 512,
       imageQuality: 80,
     );
-    if (picked == null) return;
+    if (picked == null) {
+      AppLogger.info('Image picker cancelled by user');
+      return;
+    }
+    AppLogger.info('Image picked', data: {'path': picked.path});
 
     final uid = ref.read(authRepositoryProvider).currentUser?.uid;
-    if (uid == null) return;
+    if (uid == null) {
+      AppLogger.warning('Upload skipped: user not authenticated');
+      return;
+    }
 
     try {
+      AppLogger.firebase('Uploading profile image to Storage', data: {'uid': uid});
       final storageRef = FirebaseStorage.instance
           .ref()
           .child('profile_images')
@@ -37,13 +47,13 @@ class ProfileScreen extends ConsumerWidget {
 
       await storageRef.putFile(File(picked.path));
       final downloadUrl = await storageRef.getDownloadURL();
+      AppLogger.firebase('Profile image uploaded', data: {'uid': uid, 'url': downloadUrl});
 
       await ref.read(authRepositoryProvider).updateProfileImage(
             uid,
             downloadUrl,
           );
 
-      // Refresh the profile provider
       ref.invalidate(profileProvider);
 
       if (context.mounted) {
@@ -54,7 +64,8 @@ class ProfileScreen extends ConsumerWidget {
           ),
         );
       }
-    } catch (e) {
+    } catch (e, st) {
+      AppLogger.error('Profile image upload FAILED', error: e, stackTrace: st);
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
@@ -67,10 +78,13 @@ class ProfileScreen extends ConsumerWidget {
   }
 
   Future<void> _signOut(BuildContext context, WidgetRef ref) async {
+    AppLogger.button('Logout pressed', screen: 'ProfileScreen');
     try {
       await ref.read(authRepositoryProvider).signOut();
+      AppLogger.nav('Navigating to /login after sign out');
       if (context.mounted) context.go('/login');
     } catch (e) {
+      AppLogger.error('Sign out error on screen', error: e);
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(

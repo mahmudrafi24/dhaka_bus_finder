@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:local_bus_finder/core/theme/app_text_styles.dart';
+import 'package:local_bus_finder/core/utils/app_logger.dart';
 import 'package:local_bus_finder/features/auth/providers/auth_provider.dart';
 
 class SplashScreen extends ConsumerStatefulWidget {
@@ -44,6 +45,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
   }
 
   Future<void> _navigateAfterDelay() async {
+    AppLogger.nav('SplashScreen: waiting for auth check...');
     await Future.delayed(const Duration(milliseconds: 2500));
     if (!mounted) return;
 
@@ -51,8 +53,10 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
     final user = authState.valueOrNull;
 
     if (user != null) {
+      AppLogger.nav('SplashScreen: user authenticated, navigating to /home', data: {'uid': user.uid});
       context.go('/home');
     } else {
+      AppLogger.nav('SplashScreen: no user, navigating to /login');
       context.go('/login');
     }
   }

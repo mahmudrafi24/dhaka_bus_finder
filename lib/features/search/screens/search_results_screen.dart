@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:shimmer/shimmer.dart';
 import 'package:local_bus_finder/core/theme/app_colors.dart';
 import 'package:local_bus_finder/core/theme/app_text_styles.dart';
+import 'package:local_bus_finder/core/utils/app_logger.dart';
 import 'package:local_bus_finder/features/search/providers/search_provider.dart';
 import 'package:local_bus_finder/features/search/widgets/result_route_card.dart';
 
@@ -183,6 +184,11 @@ class SearchResultsScreen extends ConsumerWidget {
           child: ResultRouteCard(
             match: match,
             onTap: () {
+              AppLogger.button('Route card tapped', screen: 'SearchResultsScreen', data: {
+                'routeId': match.route.id,
+                'busName': match.route.busName,
+              });
+              AppLogger.nav('Navigating to /route-detail/${match.route.id}');
               context.push('/route-detail/${match.route.id}');
             },
           ),

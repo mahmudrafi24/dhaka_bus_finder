@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:local_bus_finder/core/theme/app_colors.dart';
 import 'package:local_bus_finder/core/theme/app_text_styles.dart';
+import 'package:local_bus_finder/core/utils/app_logger.dart';
 import 'package:local_bus_finder/features/auth/providers/auth_provider.dart';
 import 'package:local_bus_finder/features/auth/widgets/social_button.dart';
 import 'package:local_bus_finder/core/widgets/glass_card.dart';
@@ -29,7 +30,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   }
 
   Future<void> _signInWithEmail() async {
-    if (!_formKey.currentState!.validate()) return;
+    AppLogger.button('Sign In (Email) pressed', screen: 'LoginScreen');
+    if (!_formKey.currentState!.validate()) {
+      AppLogger.warning('Sign In form validation failed');
+      return;
+    }
 
     setState(() => _isLoading = true);
     try {
@@ -37,8 +42,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             _emailController.text.trim(),
             _passwordController.text,
           );
+      AppLogger.nav('Navigating to /home after email sign in');
       if (mounted) context.go('/home');
     } catch (e) {
+      AppLogger.error('Email sign in error on screen', error: e);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
@@ -53,11 +60,14 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   }
 
   Future<void> _signInWithGoogle() async {
+    AppLogger.button('Continue with Google pressed', screen: 'LoginScreen');
     setState(() => _isLoading = true);
     try {
       await ref.read(authRepositoryProvider).signInWithGoogle();
+      AppLogger.nav('Navigating to /home after Google sign in');
       if (mounted) context.go('/home');
     } catch (e) {
+      AppLogger.error('Google sign in error on screen', error: e);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(

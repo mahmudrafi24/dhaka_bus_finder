@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:local_bus_finder/core/theme/app_colors.dart';
 import 'package:local_bus_finder/core/theme/app_text_styles.dart';
+import 'package:local_bus_finder/core/utils/app_logger.dart';
 import 'package:local_bus_finder/features/auth/providers/auth_provider.dart';
 import 'package:local_bus_finder/core/widgets/glass_card.dart';
 
@@ -33,7 +34,11 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   }
 
   Future<void> _register() async {
-    if (!_formKey.currentState!.validate()) return;
+    AppLogger.button('Register pressed', screen: 'RegisterScreen');
+    if (!_formKey.currentState!.validate()) {
+      AppLogger.warning('Register form validation failed');
+      return;
+    }
 
     setState(() => _isLoading = true);
     try {
@@ -42,8 +47,10 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
             _emailController.text.trim(),
             _passwordController.text,
           );
+      AppLogger.nav('Navigating to /home after registration');
       if (mounted) context.go('/home');
     } catch (e) {
+      AppLogger.error('Registration error on screen', error: e);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
